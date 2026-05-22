@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PBX Database ERD</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0d1117;
+    --surface:   #161b22;
+    --border:    #30363d;
+    --text:      #e6edf3;
+    --muted:     #7d8590;
+    --purple-h:  #7c3aed;
+    --purple-l:  #2d1f4e;
+    --purple-b:  #9f7aea;
+    --teal-h:    #0891b2;
+    --teal-l:    #0f3446;
+    --teal-b:    #22d3ee;
+    --coral-h:   #c2410c;
+    --coral-l:   #3d1608;
+    --coral-b:   #fb923c;
+    --blue-h:    #1d4ed8;
+    --blue-l:    #0f2050;
+    --blue-b:    #60a5fa;
+    --amber-h:   #b45309;
+    --amber-l:   #3d2208;
+    --amber-b:   #fbbf24;
+    --pk:        #f0883e;
+    --fk:        #79c0ff;
+    --type:      #7d8590;
+    --connector: #30363d;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  header h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  header h2 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  header p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+
+  .erd {
+    display: grid;
+    grid-template-columns: 220px 1fr 220px;
+    grid-template-rows: auto auto auto auto;
+    gap: 0;
+    max-width: 960px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .table-card {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    background: var(--surface);
+  }
+
+  .table-header {
+    padding: 10px 14px;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .table-header .dot {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  .table-body { }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    padding: 5px 14px;
+    border-top: 1px solid var(--border);
+    gap: 10px;
+    transition: background 0.15s;
+  }
+
+  .field-row:hover { background: rgba(255,255,255,0.03); }
+
+  .field-type {
+    color: var(--type);
+    font-size: 10px;
+    width: 52px;
+    flex-shrink: 0;
+    font-style: italic;
+  }
+
+  .field-name {
+    color: var(--text);
+    flex: 1;
+    font-size: 11.5px;
+  }
+
+  .badge {
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  .badge-pk { background: rgba(240,136,62,0.15); color: var(--pk); border: 1px solid rgba(240,136,62,0.3); }
+  .badge-fk { background: rgba(121,192,255,0.12); color: var(--fk); border: 1px solid rgba(121,192,255,0.3); }
+
+  .table-purple .table-header { background: var(--purple-l); color: var(--purple-b); border-bottom: 1px solid var(--purple-h); }
+  .table-teal   .table-header { background: var(--teal-l);   color: var(--teal-b);   border-bottom: 1px solid var(--teal-h); }
+  .table-coral  .table-header { background: var(--coral-l);  color: var(--coral-b);  border-bottom: 1px solid var(--coral-h); }
+  .table-blue   .table-header { background: var(--blue-l);   color: var(--blue-b);   border-bottom: 1px solid var(--blue-h); }
+  .table-amber  .table-header { background: var(--amber-l);  color: var(--amber-b);  border-bottom: 1px solid var(--amber-h); }
+
+  .table-purple { border-color: var(--purple-h); }
+  .table-teal   { border-color: var(--teal-h); }
+  .table-coral  { border-color: var(--coral-h); }
+  .table-blue   { border-color: var(--blue-h); }
+  .table-amber  { border-color: var(--amber-h); }
+
+  .center-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .connector-v {
+    width: 2px;
+    background: var(--connector);
+    flex: 1;
+    min-height: 20px;
+    position: relative;
+  }
+
+  .connector-h-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    position: relative;
+  }
+
+  .connector-h {
+    height: 2px;
+    background: var(--connector);
+    flex: 1;
+  }
+
+  .connector-node {
+    width: 8px; height: 8px; border-radius: 50%;
+    border: 2px solid;
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+
+  .connector-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    padding: 3px 8px;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .join-key-note {
+    margin-top: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--fk);
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+
+  .side-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: 0;
+  }
+
+  .side-connector {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    margin-bottom: 4px;
+  }
+
+  .grid-layout {
+    display: grid;
+    grid-template-columns: 230px 80px 370px 80px 230px;
+    grid-template-rows: auto;
+    align-items: start;
+    max-width: 1000px;
+    margin: 0 auto;
+    gap: 0;
+    position: relative;
+  }
+
+  .col-left   { grid-column: 1; }
+  .col-cl     { grid-column: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .col-center { grid-column: 3; }
+  .col-cr     { grid-column: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .col-right  { grid-column: 5; }
+
+  .h-line {
+    height: 2px;
+    background: var(--connector);
+    width: 100%;
+  }
+
+  .v-line {
+    width: 2px;
+    background: var(--connector);
+    align-self: stretch;
+  }
+
+  .arrow-down::after {
+    content: '';
+    display: block;
+    width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--connector);
+    margin: 0 auto;
+  }
+
+  .arrow-right::after {
+    content: '';
+    display: block;
+    width: 0; height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 7px solid var(--connector);
+  }
+
+  .arrow-left::before {
+    content: '';
+    display: block;
+    width: 0; height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-right: 7px solid var(--connector);
+  }
+
+  .rel-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    padding: 4px 0;
+    white-space: nowrap;
+  }
+
+  .card-1     { font-size:10px; color:var(--muted); font-family:'IBM Plex Mono',monospace; }
+
+  .spacer { height: 24px; }
+
+  svg.connector { overflow: visible; display: block; }
+
+  .main-area {
+    max-width: 1020px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 230px auto 230px;
+    grid-template-rows: auto auto auto;
+    column-gap: 0;
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .mid-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .h-connector {
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+
+  .h-line-seg { height: 2px; background: var(--connector); flex: 1; }
+  .v-line-seg { width: 2px; background: var(--connector); }
+
+  .arrowhead-right {
+    width: 0; height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 7px solid var(--connector);
+  }
+
+  .arrowhead-left {
+    width: 0; height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-right: 7px solid var(--connector);
+  }
+
+  .arrowhead-down {
+    width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--connector);
+  }
+
+  .rel-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    margin: 4px 0;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 48px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  footer span { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Database Schema</h1>
+  <h2>PBX Tracker — Entity Relationship Diagram</h2>
+  <p>Primary join key: <code style="color:var(--fk);background:rgba(121,192,255,0.08);padding:1px 6px;border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:12px">pbx_dn</code> across all tables</p>
+</header>
+
+<div style="display:flex;gap:24px;justify-content:center;margin-bottom:40px;flex-wrap:wrap">
+  <div style="display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)">
+    <span style="width:8px;height:8px;border-radius:50%;background:var(--pk);display:inline-block"></span> Primary Key
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)">
+    <span style="width:8px;height:8px;border-radius:50%;background:var(--fk);display:inline-block"></span> Foreign Key
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)">
+    <span style="width:14px;height:2px;background:var(--connector);display:inline-block"></span> 1 — many relationship
+  </div>
+</div>
+
+<div class="main-area">
+
+  <!-- ROW 1: side tables + center table -->
+  <div class="col-left" style="padding-top:80px">
+    <div class="table-card table-blue">
+      <div class="table-header"><span class="dot" style="background:var(--blue-b)"></span>pbx_did_roster</div>
+      <div class="table-body">
+        <div class="field-row"><span class="field-type">int</span><span class="field-name">id</span><span class="badge badge-pk">PK</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">pbx_dn</span><span class="badge badge-fk">FK</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">did</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">range_first</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">range_last</span></div>
+        <div class="field-row"><span class="field-type">int</span><span class="field-name">range_size</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">number_status</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">requested_status</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">type</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- center connector col left -->
+  <div style="display:flex;flex-direction:column;align-items:center;padding-top:80px">
+    <div style="height:44px;display:flex;align-items:center;justify-content:center">
+      <!-- vertical segment from pbx_records down to mid, then horizontal -->
+    </div>
+    <div style="display:flex;align-items:center;width:100%;height:2px;margin-top:106px">
+      <div class="h-line-seg"></div>
+      <div class="arrowhead-right"></div>
+    </div>
+    <div style="margin-top:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-align:center">1 — ∞</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-align:center">has DIDs</div>
+  </div>
+
+  <!-- center table -->
+  <div>
+    <div class="table-card table-purple">
+      <div class="table-header"><span class="dot" style="background:var(--purple-b)"></span>pbx_records</div>
+      <div class="table-body">
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">pbx_dn</span><span class="badge badge-pk">PK</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">pbx_name</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">business_group_name</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">network_element_name</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">custinfo2</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">actual_status</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">requested_status</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">line_selection_method</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">originating_calls_limit</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">terminating_calls_limit</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">total_calls_limit</span></div>
+        <div class="field-row"><span class="field-type">datetime</span><span class="field-name">enabled_date</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">subscriber_group</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">persistent_profile</span></div>
+      </div>
+    </div>
+
+    <!-- down arrow from pbx_records to pbx_sip_bindings -->
+    <div style="display:flex;flex-direction:column;align-items:center;padding:0 0 0 0">
+      <div style="width:2px;height:20px;background:var(--connector)"></div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);padding:2px 0">1 — ∞ &nbsp; has bindings</div>
+      <div style="width:2px;height:20px;background:var(--connector)"></div>
+      <div class="arrowhead-down"></div>
+    </div>
+
+    <div class="table-card table-teal">
+      <div class="table-header"><span class="dot" style="background:var(--teal-b)"></span>pbx_sip_bindings</div>
+      <div class="table-body">
+        <div class="field-row"><span class="field-type">int</span><span class="field-name">id</span><span class="badge badge-pk">PK</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">pbx_dn</span><span class="badge badge-fk">FK</span></div>
+        <div class="field-row"><span class="field-type">int</span><span class="field-name">binding_order</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">binding_name</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">sip_username</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">sip_domain</span></div>
+        <div class="field-row"><span class="field-type">int</span><span class="field-name">maximum_call_appearances</span></div>
+        <div class="field-row"><span class="field-type">int</span><span class="field-name">concurrent_calls_in_use</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">contact_ip_address</span></div>
+        <div class="field-row"><span class="field-type">int</span><span class="field-name">contact_ip_port</span></div>
+        <div class="field-row"><span class="field-type">datetime</span><span class="field-name">contact_expiry_time</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">transport_protocol</span></div>
+        <div class="field-row"><span class="field-type">bool</span><span class="field-name">learns_contact_details</span></div>
+        <div class="field-row"><span class="field-type">bool</span><span class="field-name">poll_peer_device</span></div>
+        <div class="field-row"><span class="field-type">bool</span><span class="field-name">poll_call_paths</span></div>
+        <div class="field-row"><span class="field-type">int</span><span class="field-name">polling_interval</span></div>
+        <div class="field-row"><span class="field-type">bool</span><span class="field-name">trusted</span></div>
+        <div class="field-row"><span class="field-type">bool</span><span class="field-name">sip_auth_required</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">media_gateway_model</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">deactivation_mode</span></div>
+      </div>
+    </div>
+
+    <!-- down arrow from pbx_sip_bindings to pbx_alarms -->
+    <div style="display:flex;flex-direction:column;align-items:center">
+      <div style="width:2px;height:20px;background:var(--connector)"></div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);padding:2px 0">1 — ∞ &nbsp; monitored by</div>
+      <div style="width:2px;height:20px;background:var(--connector)"></div>
+      <div class="arrowhead-down"></div>
+    </div>
+
+    <div class="table-card table-coral">
+      <div class="table-header"><span class="dot" style="background:var(--coral-b)"></span>pbx_alarms</div>
+      <div class="table-body">
+        <div class="field-row"><span class="field-type">int</span><span class="field-name">id</span><span class="badge badge-pk">PK</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">pbx_dn</span><span class="badge badge-fk">FK</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">binding_name</span><span class="badge badge-fk">FK</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">alarm_state</span></div>
+        <div class="field-row"><span class="field-type">datetime</span><span class="field-name">alarm_state_changed_ts</span></div>
+        <div class="field-row"><span class="field-type">datetime</span><span class="field-name">alarm_events_reset_ts</span></div>
+        <div class="field-row"><span class="field-type">int</span><span class="field-name">attention_required_events</span></div>
+        <div class="field-row"><span class="field-type">int</span><span class="field-name">statistics_alarms</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- center connector col right -->
+  <div style="display:flex;flex-direction:column;align-items:center;padding-top:80px">
+    <div style="display:flex;align-items:center;width:100%;height:2px;margin-top:106px">
+      <div class="arrowhead-left"></div>
+      <div class="h-line-seg"></div>
+    </div>
+    <div style="margin-top:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-align:center">1 — ∞</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-align:center">has lines</div>
+  </div>
+
+  <!-- right table -->
+  <div style="padding-top:80px">
+    <div class="table-card table-amber">
+      <div class="table-header"><span class="dot" style="background:var(--amber-b)"></span>pbx_line_call_forwarding</div>
+      <div class="table-body">
+        <div class="field-row"><span class="field-type">int</span><span class="field-name">id</span><span class="badge badge-pk">PK</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">pbx_dn</span><span class="badge badge-fk">FK</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">line_name</span></div>
+        <div class="field-row"><span class="field-type">int</span><span class="field-name">terminal_index</span></div>
+        <div class="field-row"><span class="field-type">bool</span><span class="field-name">call_forward_enabled</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">call_forward_tn</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">line_usage</span></div>
+        <div class="field-row"><span class="field-type">string</span><span class="field-name">requested_status</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>PBX Tracker &nbsp;·&nbsp; <span>5 tables</span> &nbsp;·&nbsp; Join on <code style="color:var(--fk)">pbx_dn</code> &nbsp;·&nbsp; Generated from ANI Tracker source data</p>
+</footer>
+
+</body>
+</html>
